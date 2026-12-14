@@ -1,0 +1,934 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FindIt — Smart Lost & Found</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --olive: #6B6F2D;
+  --olive-dark: #484B1D;
+  --fuchsia: #9B0047;
+  --cream: #F7F5EF;
+  --white: #FFFFFF;
+  --ink: #24251F;
+  --muted: #77776E;
+  --line: #E5E2D8;
+  --soft-green: #E9EAD9;
+  --soft-pink: #F4E3EA;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+nav {
+  height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.logo {
+  font: 800 28px 'Space Grotesk';
+  letter-spacing: -1.5px;
+  color: var(--olive-dark);
+}
+
+.logo span { color: var(--fuchsia); }
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nav-links a:hover { color: var(--fuchsia); }
+
+.nav-actions { display: flex; gap: 12px; align-items: center; }
+
+.btn {
+  border: 0;
+  padding: 13px 21px;
+  border-radius: 5px;
+  font-weight: 700;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.btn:hover { transform: translateY(-2px); }
+
+.btn-olive { background: var(--olive); color: white; }
+.btn-olive:hover { background: var(--olive-dark); }
+
+.btn-pink { background: var(--fuchsia); color: white; }
+.btn-pink:hover { background: #790037; }
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--olive);
+  color: var(--olive-dark);
+}
+
+.menu-btn {
+  display: none;
+  background: none;
+  border: 0;
+  font-size: 25px;
+  color: var(--olive-dark);
+}
+
+.hero {
+  padding: 85px 7% 75px;
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 55px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.eyebrow {
+  color: var(--fuchsia);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font: 700 clamp(44px, 6vw, 76px)/1.03 'Space Grotesk';
+  letter-spacing: -4px;
+  max-width: 650px;
+}
+
+.hero h1 span { color: var(--olive); }
+.hero h1 .pink { color: var(--fuchsia); }
+
+.hero-text {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.8;
+  max-width: 480px;
+  margin: 25px 0 30px;
+}
+
+.hero-buttons { display: flex; gap: 13px; flex-wrap: wrap; }
+
+.hero-art {
+  min-height: 410px;
+  background: var(--olive);
+  border-radius: 8px;
+  position: relative;
+  padding: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hero-art::before {
+  content: "FOUND";
+  position: absolute;
+  font: 800 95px 'Space Grotesk';
+  color: rgba(255,255,255,.09);
+  transform: rotate(-90deg);
+  right: -70px;
+  top: 135px;
+}
+
+.art-card {
+  background: var(--cream);
+  padding: 27px;
+  width: 78%;
+  max-width: 320px;
+  border-radius: 7px;
+  transform: rotate(-5deg);
+  box-shadow: 15px 20px 0 rgba(0,0,0,.13);
+  z-index: 1;
+}
+
+.art-icon {
+  height: 155px;
+  background: var(--soft-pink);
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  font-size: 85px;
+  margin-bottom: 20px;
+}
+
+.art-card small { color: var(--fuchsia); font-weight: 800; letter-spacing: 1px; }
+.art-card h3 { font: 700 23px 'Space Grotesk'; margin: 7px 0; }
+.art-card p { color: var(--muted); font-size: 12px; }
+
+.floating-tag {
+  position: absolute;
+  right: 7%;
+  bottom: 45px;
+  background: var(--fuchsia);
+  color: white;
+  padding: 14px 19px;
+  font-weight: 700;
+  border-radius: 5px;
+  z-index: 2;
+  transform: rotate(4deg);
+}
+
+.stats {
+  background: var(--fuchsia);
+  color: white;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 27px 9%;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font: 700 30px 'Space Grotesk';
+}
+
+.stat span { font-size: 12px; opacity: .8; }
+
+.section { padding: 85px 7%; }
+
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.section-heading h2 {
+  font: 700 clamp(30px, 4vw, 44px) 'Space Grotesk';
+  letter-spacing: -1.5px;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 9px;
+}
+
+.search-panel {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 17px;
+  border-radius: 7px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 12px;
+  margin-bottom: 35px;
+}
+
+.field {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: white;
+  outline: none;
+  color: var(--ink);
+}
+
+.field:focus { border-color: var(--olive); }
+
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.item-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  transition: .25s;
+}
+
+.item-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 30px rgba(40,40,20,.08);
+}
+
+.item-image {
+  height: 190px;
+  display: grid;
+  place-items: center;
+  font-size: 75px;
+  background: var(--soft-green);
+  position: relative;
+}
+
+.item-card:nth-child(2n) .item-image { background: var(--soft-pink); }
+
+.status {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  padding: 7px 11px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  border-radius: 3px;
+  background: var(--olive);
+  color: white;
+}
+
+.status.found { background: var(--fuchsia); }
+
+.item-info { padding: 20px; }
+
+.item-info h3 {
+  font: 700 20px 'Space Grotesk';
+  margin-bottom: 9px;
+}
+
+.item-info p {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+
+.item-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.item-bottom span { font-size: 11px; color: var(--muted); }
+
+.text-btn {
+  color: var(--fuchsia);
+  background: none;
+  border: 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 50px;
+  color: var(--muted);
+  display: none;
+  grid-column: 1/-1;
+}
+
+.how-section { background: var(--soft-green); }
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.step {
+  background: var(--cream);
+  padding: 30px;
+  border-radius: 6px;
+}
+
+.step-number {
+  font: 700 45px 'Space Grotesk';
+  color: var(--fuchsia);
+  margin-bottom: 20px;
+}
+
+.step h3 { font: 700 21px 'Space Grotesk'; margin-bottom: 12px; }
+.step p { color: var(--muted); line-height: 1.7; font-size: 13px; }
+
+.report-section {
+  display: grid;
+  grid-template-columns: .8fr 1.2fr;
+  gap: 55px;
+  align-items: start;
+}
+
+.report-copy h2 {
+  font: 700 43px/1.1 'Space Grotesk';
+  letter-spacing: -2px;
+}
+
+.report-copy h2 span { color: var(--fuchsia); }
+.report-copy p { color: var(--muted); line-height: 1.8; margin-top: 20px; }
+
+.report-form {
+  background: white;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.report-form h3 {
+  font: 700 24px 'Space Grotesk';
+  margin-bottom: 22px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+textarea.field { min-height: 100px; resize: vertical; }
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.report-form .btn { width: 100%; margin-top: 5px; }
+
+.community {
+  background: var(--olive-dark);
+  color: white;
+  padding: 75px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 35px;
+}
+
+.community h2 {
+  font: 700 clamp(30px, 4vw, 45px) 'Space Grotesk';
+  max-width: 550px;
+  letter-spacing: -1px;
+}
+
+.community p { opacity: .75; margin-top: 15px; line-height: 1.7; max-width: 480px; }
+
+footer {
+  padding: 35px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+footer .logo { font-size: 24px; }
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(20,20,15,.65);
+  display: none;
+  place-items: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal.active { display: grid; }
+
+.modal-box {
+  background: var(--cream);
+  width: 100%;
+  max-width: 460px;
+  padding: 30px;
+  border-radius: 7px;
+  position: relative;
+}
+
+.modal-box h2 {
+  font: 700 27px 'Space Grotesk';
+  margin-bottom: 12px;
+}
+
+.modal-box p { color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 20px; }
+
+.close-modal {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  border: 0;
+  background: none;
+  font-size: 25px;
+}
+
+.detail-emoji {
+  font-size: 75px;
+  background: var(--soft-green);
+  text-align: center;
+  padding: 25px;
+  border-radius: 5px;
+  margin: 15px 0;
+}
+
+.toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background: var(--olive-dark);
+  color: white;
+  padding: 15px 22px;
+  border-radius: 5px;
+  font-size: 13px;
+  z-index: 200;
+  display: none;
+  box-shadow: 0 5px 20px #0002;
+}
+
+@media(max-width:900px) {
+  nav { padding: 0 5%; }
+  .nav-links { gap: 16px; }
+  .hero { padding: 65px 5%; gap: 25px; }
+  .section { padding: 65px 5%; }
+  .items-grid { grid-template-columns: repeat(2,1fr); }
+  .search-panel { grid-template-columns: 1fr 1fr; }
+  .report-section { gap: 25px; }
+}
+
+@media(max-width:650px) {
+  nav { height: 68px; }
+  .menu-btn { display: block; }
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    width: 100%;
+    padding: 22px 6%;
+    background: var(--cream);
+    border-bottom: 1px solid var(--line);
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .nav-links.open { display: flex; }
+  .nav-actions .btn-outline { display: none; }
+  .hero { grid-template-columns: 1fr; padding-top: 55px; }
+  .hero h1 { letter-spacing: -2px; }
+  .hero-art { min-height: 330px; }
+  .stats { padding: 22px 4%; }
+  .stat strong { font-size: 23px; }
+  .stat span { font-size: 10px; }
+  .section-heading { align-items: flex-start; flex-direction: column; }
+  .items-grid { grid-template-columns: 1fr; }
+  .search-panel { grid-template-columns: 1fr; }
+  .steps { grid-template-columns: 1fr; }
+  .report-section { grid-template-columns: 1fr; }
+  .report-copy h2 { font-size: 36px; }
+  .form-row { grid-template-columns: 1fr; }
+  .community { flex-direction: column; align-items: flex-start; }
+  footer { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <a class="logo" href="#home">Find<span>It.</span></a>
+
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#browse">Browse Items</a>
+    <a href="#how">How It Works</a>
+    <a href="#report">Report an Item</a>
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn btn-outline" onclick="openLogin()">Sign In</button>
+    <button class="btn btn-pink" onclick="scrollToReport()">Post an Item +</button>
+  </div>
+
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+</nav>
+
+<main>
+<section class="hero" id="home">
+  <div>
+    <div class="eyebrow">✳ A smarter way to reunite with your belongings</div>
+    <h1>Lost something?<br>Let's <span>find</span> its <span class="pink">way home.</span></h1>
+    <p class="hero-text">
+      A community-powered lost and found platform.
+      Report lost belongings, discover found items and help
+      someone reconnect with what matters.
+    </p>
+    <div class="hero-buttons">
+      <button class="btn btn-olive" onclick="scrollToReport()">Report an Item →</button>
+      <button class="btn btn-outline" onclick="document.getElementById('browse').scrollIntoView()">Explore Listings</button>
+    </div>
+  </div>
+
+  <div class="hero-art">
+    <div class="art-card">
+      <div class="art-icon">🎒</div>
+      <small>COMMUNITY FIND #024</small>
+      <h3>Someone found this!</h3>
+      <p>Let's help it find its owner.</p>
+    </div>
+    <div class="floating-tag">✳ Lost? Found? FindIt.</div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><strong id="totalItems">06</strong><span>Community Listings</span></div>
+  <div class="stat"><strong>24/7</strong><span>Open Community</span></div>
+  <div class="stat"><strong>01</strong><span>Mission: Reunite</span></div>
+</div>
+
+<section class="section" id="browse">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">✳ Explore the community</div>
+      <h2>Lost & Found Board.</h2>
+      <p>Every listing is a chance to make someone's day.</p>
+    </div>
+    <button class="btn btn-olive" onclick="scrollToReport()">Add a Listing +</button>
+  </div>
+
+  <div class="search-panel">
+    <input class="field" id="searchInput" placeholder="Search item, name or location..." oninput="renderItems()">
+    <select class="field" id="typeFilter" onchange="renderItems()">
+      <option value="all">All Listings</option>
+      <option value="Lost">Lost Items</option>
+      <option value="Found">Found Items</option>
+    </select>
+    <select class="field" id="categoryFilter" onchange="renderItems()">
+      <option value="all">All Categories</option>
+      <option>Electronics</option>
+      <option>Accessories</option>
+      <option>Documents</option>
+      <option>Bags</option>
+      <option>Other</option>
+    </select>
+    <button class="btn btn-pink" onclick="renderItems()">Search</button>
+  </div>
+
+  <div class="items-grid" id="itemsGrid"></div>
+</section>
+
+<section class="section how-section" id="how">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">✳ Simple. Helpful. Community-driven.</div>
+      <h2>How FindIt works.</h2>
+      <p>Three simple steps can bring something important back.</p>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-number">01</div>
+      <h3>Report an Item</h3>
+      <p>Lost something or found something? Share its details, category, location and a short description.</p>
+    </div>
+    <div class="step">
+      <div class="step-number">02</div>
+      <h3>Explore & Discover</h3>
+      <p>Browse community listings and use search and category filters to find relevant items.</p>
+    </div>
+    <div class="step">
+      <div class="step-number">03</div>
+      <h3>Reconnect</h3>
+      <p>Check the listing details and use the provided contact information to coordinate a safe return.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section report-section" id="report">
+  <div class="report-copy">
+    <div class="eyebrow">✳ Make a difference today</div>
+    <h2>One small report.<br><span>One big reunion.</span></h2>
+    <p>
+      Every report helps the community. Add a lost or found item
+      and give it a better chance of reaching the right person.
+    </p>
+    <p>✳ Be clear about the item and its location.</p>
+    <p>✳ Never share sensitive personal information publicly.</p>
+  </div>
+
+  <form class="report-form" id="reportForm">
+    <h3>Post a Listing <span style="color:var(--fuchsia)">+</span></h3>
+
+    <div class="form-group">
+      <label>What do you want to report?</label>
+      <select class="field" id="reportType" required>
+        <option value="Lost">I lost something</option>
+        <option value="Found">I found something</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Item Name</label>
+      <input class="field" id="itemName" placeholder="e.g. Black wallet" required>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select class="field" id="itemCategory" required>
+          <option>Electronics</option>
+          <option>Accessories</option>
+          <option>Documents</option>
+          <option>Bags</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location</label>
+        <input class="field" id="itemLocation" placeholder="e.g. Library" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Date</label>
+      <input class="field" id="itemDate" type="date" required>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="field" id="itemDescription" placeholder="Describe the item and any identifying details..." required></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Your Name</label>
+      <input class="field" id="reporterName" placeholder="Enter your name" required>
+    </div>
+
+    <div class="form-group">
+      <label>Contact Email</label>
+      <input class="field" id="reporterEmail" type="email" placeholder="you@example.com" required>
+    </div>
+
+    <button class="btn btn-pink" type="submit">Submit Listing →</button>
+    <p style="font-size:10px;color:var(--muted);margin-top:12px">
+      Demo frontend: listings are saved in this browser only.
+    </p>
+  </form>
+</section>
+
+<section class="community">
+  <div>
+    <div class="eyebrow" style="color:#E7A9C1">✳ Better together</div>
+    <h2>A community where lost things find their people.</h2>
+    <p>Small acts of honesty and kindness can make a real difference. Be the reason someone's day gets better.</p>
+  </div>
+  <button class="btn btn-pink" onclick="scrollToReport()">Join the Community →</button>
+</section>
+</main>
+
+<footer>
+  <a class="logo" href="#home">Find<span>It.</span></a>
+  <p>© 2026 FindIt. Built for a more helpful community.</p>
+  <p>Made with purpose ✳</p>
+</footer>
+
+<div class="modal" id="detailModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeModal()">×</button>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="loginModal" onclick="if(event.target===this)closeLogin()">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeLogin()">×</button>
+    <div class="eyebrow">✳ Welcome to FindIt</div>
+    <h2>Community starts here.</h2>
+    <p>This is a frontend demo. Sign-in and account authentication will be added with the backend.</p>
+    <input class="field" placeholder="Email address" type="email" style="margin-bottom:12px">
+    <input class="field" placeholder="Password" type="password" style="margin-bottom:18px">
+    <button class="btn btn-olive" style="width:100%" onclick="showToast('Authentication will be available in the backend version.')">Continue</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const sampleItems = [
+  {id:1,type:"Lost",name:"Wireless Headphones",category:"Electronics",location:"College Library",date:"2026-12-12",description:"Black wireless headphones in a dark case. Possibly left near the reading area.",reporter:"Aarav",email:"aarav@example.com",emoji:"🎧"},
+  {id:2,type:"Found",name:"Blue Water Bottle",category:"Other",location:"Sports Ground",date:"2026-12-13",description:"Blue reusable water bottle found near the entrance of the sports ground.",reporter:"Meera",email:"meera@example.com",emoji:"🧴"},
+  {id:3,type:"Lost",name:"Student ID Card",category:"Documents",location:"Cafeteria",date:"2026-12-11",description:"Student identity card lost around the cafeteria area.",reporter:"Riya",email:"riya@example.com",emoji:"🪪"},
+  {id:4,type:"Found",name:"Black Backpack",category:"Bags",location:"Main Auditorium",date:"2026-12-14",description:"Black backpack found after an event near the auditorium.",reporter:"Kabir",email:"kabir@example.com",emoji:"🎒"},
+  {id:5,type:"Lost",name:"Silver Bracelet",category:"Accessories",location:"Campus Garden",date:"2026-12-10",description:"A thin silver bracelet, sentimental value. Lost near the garden.",reporter:"Ananya",email:"ananya@example.com",emoji:"📿"},
+  {id:6,type:"Found",name:"Smartphone",category:"Electronics",location:"Bus Stop",date:"2026-12-14",description:"Smartphone found near the campus bus stop. Owner should verify identifying details.",reporter:"Dev",email:"dev@example.com",emoji:"📱"}
+];
+
+let items = JSON.parse(localStorage.getItem("findit_items")) || sampleItems;
+
+function saveItems() {
+  localStorage.setItem("findit_items", JSON.stringify(items));
+}
+
+function renderItems() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const type = document.getElementById("typeFilter").value;
+  const category = document.getElementById("categoryFilter").value;
+
+  const filtered = items.filter(item => {
+    const matchesSearch =
+      (item.name + " " + item.location + " " + item.description).toLowerCase().includes(search);
+    const matchesType = type === "all" || item.type === type;
+    const matchesCategory = category === "all" || item.category === category;
+    return matchesSearch && matchesType && matchesCategory;
+  });
+
+  document.getElementById("totalItems").textContent = String(items.length).padStart(2,"0");
+
+  const grid = document.getElementById("itemsGrid");
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state" style="display:block">No matching listings found. Try another search.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => `
+    <article class="item-card">
+      <div class="item-image">
+        <span class="status ${item.type === "Found" ? "found" : ""}">${item.type}</span>
+        ${item.emoji || "📦"}
+      </div>
+      <div class="item-info">
+        <h3>${escapeHTML(item.name)}</h3>
+        <p>📍 ${escapeHTML(item.location)}</p>
+        <p>▦ ${escapeHTML(item.category)} · ${escapeHTML(item.date)}</p>
+        <div class="item-bottom">
+          <span>Reported by ${escapeHTML(item.reporter)}</span>
+          <button class="text-btn" onclick="showDetails(${item.id})">View Details →</button>
+        </div>
+      </div>
+    </article>
+  `).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+  })[char]);
+}
+
+function showDetails(id) {
+  const item = items.find(x => x.id === id);
+  if (!item) return;
+
+  document.getElementById("detailContent").innerHTML = `
+    <div class="eyebrow">${escapeHTML(item.type)} ITEM · ${escapeHTML(item.category)}</div>
+    <div class="detail-emoji">${item.emoji || "📦"}</div>
+    <h2>${escapeHTML(item.name)}</h2>
+    <p>📍 ${escapeHTML(item.location)}<br>📅 ${escapeHTML(item.date)}</p>
+    <p>${escapeHTML(item.description)}</p>
+    <p><strong>Reported by:</strong> ${escapeHTML(item.reporter)}</p>
+    <button class="btn btn-pink" style="width:100%" onclick="contactReporter('${encodeURIComponent(item.email)}')">Contact Reporter →</button>
+    <p style="font-size:10px;margin-top:12px">Only contact the reporter to verify ownership and arrange a safe handover.</p>
+  `;
+
+  document.getElementById("detailModal").classList.add("active");
+}
+
+function contactReporter(encodedEmail) {
+  const email = decodeURIComponent(encodedEmail);
+  window.location.href = "mailto:" + email;
+}
+
+function closeModal() {
+  document.getElementById("detailModal").classList.remove("active");
+}
+
+function openLogin() {
+  document.getElementById("loginModal").classList.add("active");
+}
+
+function closeLogin() {
+  document.getElementById("loginModal").classList.remove("active");
+}
+
+function scrollToReport() {
+  document.getElementById("report").scrollIntoView({behavior:"smooth"});
+}
+
+function toggleMenu() {
+  document.getElementById("navLinks").classList.toggle("open");
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.style.display = "block";
+  clearTimeout(window.toastTimeout);
+  window.toastTimeout = setTimeout(() => toast.style.display = "none", 3500);
+}
+
+document.getElementById("reportForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("itemName").value.trim();
+  const location = document.getElementById("itemLocation").value.trim();
+  const description = document.getElementById("itemDescription").value.trim();
+  const reporter = document.getElementById("reporterName").value.trim();
+  const email = document.getElementById("reporterEmail").value.trim();
+
+  if (!name || !location || !description || !reporter || !email) {
+    showToast("Please complete all required fields.");
+    return;
+  }
+
+  const category = document.getElementById("itemCategory").value;
+  const emojiMap = {
+    Electronics:"🎧",
+    Accessories:"📿",
+    Documents:"🪪",
+    Bags:"🎒",
+    Other:"📦"
+  };
+
+  const newItem = {
+    id: Date.now(),
+    type: document.getElementById("reportType").value,
+    name,
+    category,
+    location,
+    date: document.getElementById("itemDate").value,
+    description,
+    reporter,
+    email,
+    emoji: emojiMap[category]
+  };
+
+  items.unshift(newItem);
+  saveItems();
+  renderItems();
+  this.reset();
+  showToast("Your listing has been added successfully!");
+  document.getElementById("browse").scrollIntoView({behavior:"smooth"});
+});
+
+renderItems();
+</script>
+
+</body>
+</html>
